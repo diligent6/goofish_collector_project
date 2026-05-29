@@ -1,0 +1,36 @@
+# 虚拟环境
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 编辑器配置
+.idea/
+.vscode/
+
+# 日志文件
+*.log
+logs/
+
+# 输出目录
+output/
+dist/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 测试文件
+.pytest_cache/
+tests/
+
+# Git
+.git/
+.gitignore
+
+# 数据库（Docker 中会重新创建）
+database/

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(../.venv/Scripts/python -c \"from main import app; print\\('Import OK'\\)\")",
+      "Bash(timeout 5 ../.venv/Scripts/uvicorn main:app --host 127.0.0.1 --port 8765)",
+      "Bash(tasklist)",
+      "Bash(wmic process *)",
+      "Bash(taskkill //F //PID 14028 //PID 25944 //PID 22080 //PID 26156 //PID 26476 //PID 7876)",
+      "Bash(rm -rf \"e:/xy-python-code/goofish_collector_project/goofish_collector/.trae\" \"e:/xy-python-code/goofish_collector_project/goofish_collector/test\" \"e:/xy-python-code/goofish_collector_project/goofish_collector/check_ids.py\" \"e:/xy-python-code/goofish_collector_project/goofish_collector/test_import.py\")",
+      "Bash(../.venv/Scripts/python -c \"from storage.db_storage import DbStorage; from storage.json_storage import JsonStorage; from storage.item_url_storage import ItemUrlStorage; print\\('All imports OK'\\)\")",
+      "Bash(../.venv/Scripts/python -c \"from utils import beijing_now_iso, Logger, extract_item_id, build_shop_key; print\\('utils OK'\\)\")",
+      "Bash(../.venv/Scripts/python -c \"from pipeline import parse_args; from collector.engine import GoofishCollector; from storage.db_storage import DbStorage; from storage.item_url_storage import ItemUrlStorage; print\\('All imports OK'\\)\")",
+      "Bash(../.venv/Scripts/python -c \"from storage.item_url_storage import ItemUrlStorage, default_urls_path; print\\(f'Path: {default_urls_path\\(\\)}'\\); s = ItemUrlStorage\\(\\); print\\('OK'\\)\")",
+      "Bash(../.venv/Scripts/python -c \"from pipeline import run_full, run_phase1, run_phase2, parse_args; print\\('pipeline OK'\\)\")",
+      "Bash(../.venv/Scripts/python -c \"from main import main; print\\('main OK'\\)\")",
+      "Bash(npm run *)",
+      "Bash(.venv/Scripts/python.exe import_json.py)",
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(timeout 5 ../.venv/Scripts/python.exe -c ' *)",
+      "Bash(timeout 8 ../.venv/Scripts/python.exe -c ' *)",
+      "Bash(python -m py_compile dao/group_dao.py services/group_service.py services/analysis_service.py schemas/group.py)",
+      "Bash(curl -s http://127.0.0.1:8765/api/shop-groups)",
+      "Bash(curl -s \"http://127.0.0.1:8765/api/analysis?refresh=1\")",
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('shopGroups:', d.get\\('shopGroups'\\)\\); print\\(\\); [print\\(s.get\\('shopName'\\), '->', 'groupId=', repr\\(s.get\\('groupId'\\)\\), 'groupName=', s.get\\('groupName'\\)\\)\\) for s in d.get\\('shops',[]\\)]\")",
+      "Bash(curl -s \"http://127.0.0.1:8765/api/analysis?refresh=1\" -o /tmp/analysis.json)",
+      "Bash(python -c ' *)",
+      "Bash(curl -s \"http://127.0.0.1:8765/api/analysis?refresh=1\" -o e:/xy-python-code/goofish_collector_project/_analysis_check.json)",
+      "Bash(curl -s \"http://127.0.0.1:8765/api/analysis?refresh=1\" -o e:/xy-python-code/goofish_collector_project/_check.json)",
+      "Bash(where npm.cmd)",
+      "Read(//c/Program Files/**)",
+      "Bash(\"E:\\\\\\\\xy-python-soft\\\\\\\\nvm4w\\\\\\\\nodejs\\\\\\\\npm.cmd\" run *)"
+    ],
+    "additionalDirectories": [
+      "e:\\xy-python-code\\goofish_collector_project\\goofish_collector\\.trae"
+    ]
+  }
+}

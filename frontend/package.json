@@ -1,0 +1,33 @@
+{
+  "name": "goofish-frontend",
+  "version": "2.0.0",
+  "description": "闲鱼商品监控前端",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "chart.js": "^4.4.1",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^3.0.4",
+    "vue": "^3.4.21",
+    "vue-router": "^4.6.4",
+    "vuetify": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.6.2",
+    "@vitest/coverage-v8": "^4.1.7",
+    "@vue/test-utils": "^2.4.10",
+    "echarts": "^6.1.0",
+    "jsdom": "^29.1.1",
+    "vite": "^4.5.2",
+    "vitest": "^4.1.7",
+    "vue-echarts": "^8.0.1"
+  }
+}

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: goofish_backend
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - goofish_network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    container_name: goofish_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - goofish_network
+
+networks:
+  goofish_network:
+    driver: bridge
