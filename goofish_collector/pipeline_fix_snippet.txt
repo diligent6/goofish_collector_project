@@ -1,0 +1,56 @@
+    try:
+        with ThreadPoolExecutor(max_workers=_num_workers) as executor:
+            futures = [executor.submit(_worker, i) for i in range(_num_workers)]
+            for future in as_completed(futures):
+                try:
+                    s, f, q = future.result()
+                    success += s
+                    failed += f
+                    for k in ("total", "success", "timeout", "degraded", "other"):
+                        _quality_totals[k] += q.get(k, 0)
+                    _quality_totals["lifespan"].extend(q.get("lifespan", []))
+                except Exception as exc:
+                    logger.error(f"  batch parallel worker failed: {exc}")
+                if progress_cb is not None:
+                    try:
+                        progress_cb(success + failed, total, None)
+                    except TypeError:
+                        pass
+                    except Exception:
+                        pass
+
+        # 输出汇总 IP 质量报告
+        qt = _quality_totals
+        if qt["total"] > 0:
+            bad = qt["timeout"] + qt["degraded"] + qt["other"]
+            bad_rate = bad / qt["total"] * 100
+            if bad_rate <= 10:
+                grade = "🟢 优秀"
+            elif bad_rate <= 25:
+                grade = "🟡 一般"
+            elif bad_rate <= 40:
+                grade = "🟠 偏差"
+            else:
+                grade = "🔴 很差"
+            lifespan = [c for c in qt["lifespan"] if c > 0]
+            total_ips = len(lifespan)
+            avg_life = f"{sum(lifespan) / total_ips:.1f}" if lifespan else "N/A"
+            logger.info("-" * 50)
+            logger.info(f"采集完成: 成功 {success}/{total}，失败 {failed}")
+            logger.info(f"  📊 IP 质量报告: {grade}")
+            logger.info(f"  总尝试 {qt['total']} 次 | 成功 {qt['success']} | 拉黑 {bad}"
+                        f"（超时 {qt['timeout']} · 反爬 {qt['degraded']} · 其他 {qt['other']}）")
+            logger.info(f"  拉黑率 {bad_rate:.1f}%（超时率 {qt['timeout']/qt['total']*100:.1f}%"
+                        f" · 反爬率 {qt['degraded']/qt['total']*100:.1f}%）")
+            logger.info(f"  消耗 IP {total_ips} 个 | 平均每个存活 {avg_life} 条商品")
+            _elapsed = _time.time() - _start_time
+            _avg = _elapsed / total if total > 0 else 0
+            logger.info(f"  总用时: {_elapsed:.1f}秒 | 共 {total} 个商品 | 平均每商品 {_avg:.1f}秒")
+        else:
+            logger.info("-" * 50)
+            logger.info(f"采集完成: 成功 {success}/{total}，失败 {failed}")
+
+        return {"total": total, "success": success, "failed": failed}
+    finally:
+        _bi_browser.close()
+        _bi_pw.stop()

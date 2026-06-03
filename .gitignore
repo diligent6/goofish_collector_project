@@ -1,0 +1,87 @@
+# =============================================================================
+# 闲鱼采集分析系统 — .gitignore
+# =============================================================================
+
+# ===== Python — 字节码 / 缓存 / 构建 =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg
+dist/
+build/
+*.so
+
+# ===== Python 虚拟环境 =====
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ===== 前端 — frontend_new (Vue 3 + Vite) =====
+frontend_new/node_modules/
+frontend_new/dist/
+frontend_new/.vite/
+frontend_new/vite-dev.*.log
+frontend_new/auto-imports.d.ts
+frontend_new/components.d.ts
+
+# ===== 前端 — 旧版（已迁移，保留以防残留）=====
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+
+
+# ===== 缓存文件 =====
+cache/
+backend/cache/
+goofish_collector/cache/
+
+# ===== 采集日志 =====
+goofish_collector/logs/
+*.log
+logs/
+
+
+# ===== Playwright 二进制文件（自动下载）=====
+.playwright/
+
+
+
+# ===== AI 工具配置与临时文件 =====
+.claude/
+.reasonix/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*.lnk
+
+# ===== 临时 / 调试输出 =====
+output/
+tmp/
+temp/
+*.bak
+*.orig
+
+# ===== 操作系统特定 =====
+*.manifest
+*.spec

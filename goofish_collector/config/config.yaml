@@ -1,0 +1,206 @@
+# =============================================================================
+# 闲鱼 / Goofish 店铺商品历史快照采集系统 — 配置文件
+# =============================================================================
+#
+# 说明：
+# - 修改本文件后重新运行 python main.py 即可生效，无需改代码。
+# - 路径可写相对路径（相对于本项目根目录）或绝对路径。
+# - 时间类参数单位均为「毫秒（ms）」，除非另有说明。
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# browser — Playwright 浏览器启动参数
+# -----------------------------------------------------------------------------
+browser:
+  # 是否无头模式运行浏览器。
+  # false：弹出可见窗口，便于调试、手动登录闲鱼；推荐开发阶段使用。
+  # true：后台运行，适合服务器定时任务（需已登录 browser_profile）。
+  headless: false
+
+
+  # 浏览器慢动作延迟（毫秒）。Playwright 在每个操作之间额外等待。
+  # 0 表示不延迟；调试页面跳转时可设为 100～500。
+  slow_mo_ms: 0
+
+  # 页面操作的默认超时（毫秒）。包括 wait_for、click、inner_text 等。
+  # 网络较慢时可适当增大，例如 60000。
+  timeout_ms: 8000
+
+  # Playwright Chromium 用户数据目录。
+  # 用于持久化 Cookie、本地存储、登录态；第二次运行可免登录。
+  # 相对路径 ./browser_profile 表示保存在项目目录下。
+  user_data_dir: "./browser_profile"
+
+# -----------------------------------------------------------------------------
+# input — Excel 店铺列表输入
+# -----------------------------------------------------------------------------
+input:
+  # 待采集店铺链接所在的 Excel 文件路径。
+  excel_path: "../data/闲鱼虚拟，对标店铺.xlsx"
+
+  # 要读取的工作表名称。留空或省略时读取第一个 sheet。
+  # 当前示例使用名为「运营店铺」的 sheet。
+  sheet_name: "运营店铺"
+
+  # Excel 中存放店铺主页 URL 的列名（必须与表头完全一致）。
+  # 链接格式示例：https://www.goofish.com/personal?userId=xxxxxxxx
+  link_column: "店铺链接"
+
+# -----------------------------------------------------------------------------
+# collector — 采集行为参数
+# -----------------------------------------------------------------------------
+collector:
+  # 打开店铺主页时 page.goto 的等待策略：
+  #   domcontentloaded — DOM 解析完成（默认，较快）
+  #   load             — 资源加载完成
+  #   networkidle      — 网络空闲（最慢，有时不稳定）
+  shop_wait_until: "domcontentloaded"
+
+  # 店铺页 goto 完成后的固定等待（毫秒），给 SPA 渲染留时间。
+  shop_page_load_ms: 2500
+
+  # 等待店铺页「就绪」的最长等待时间（毫秒）。
+  # 就绪条件：店名出现，或出现「宝贝 / 在售 / 全部」筛选区。
+  # 超时则标记 scanStatus=page_not_ready，继续下一个店铺。
+  shop_ready_timeout_ms: 15000
+
+  # 轮询店铺是否就绪的间隔（毫秒）。
+  shop_ready_poll_ms: 500
+
+  # 店铺页 page.goto 超时（毫秒）。0=使用浏览器默认超时(30s)。
+  # 设例如 15000 可以让每次尝试更快失败，加速重试节奏。
+  shop_goto_timeout_ms: 15000
+
+  # 店铺页加载失败时，换代理IP重试的次数。
+  # 2 = 主IP失败后，换代理IP再试2次（共3次尝试）。
+  shop_retry_count: 2
+
+  # 是否在店铺页点击「在售」筛选。
+  # true：只采集当前在售商品；false：采集默认列表（通常为「全部」）。
+  shop_filter_on_sale: true
+
+  # 点击「在售」后等待列表刷新的时间（毫秒）。
+  shop_filter_click_wait_ms: 1000
+
+  # 单店最多采集多少个商品详情。
+  # 0 表示不限制，采集滚动加载到的全部链接。
+  # 调试时可设为 3～5 加快验证。
+  scan_limit: 10
+
+  # 每采集完一个商品详情后，再采下一个前的间隔（毫秒）。
+  # 过小可能触发限流；建议 1000～3000。
+  detail_interval_ms: 20
+
+  # 打开商品详情页时 page.goto 的等待策略（含义同 shop_wait_until）。
+  item_wait_until: "domcontentloaded"
+
+  # 商品详情页 goto 完成后的固定等待（毫秒），等待标题/统计区域渲染。
+  # 现在同 IP 复用同个 Tab，无需长时间等待渲染
+  item_page_load_ms: 500
+
+  # 店铺页每次向下滚动后的等待（毫秒），用于懒加载触发。
+  scroll_pause_ms: 300
+
+  # 连续多少次滚动没有发现新商品链接，则停止滚动。
+  # 例如设为 5：连续 5 轮滚动后链接数量不变，认为已加载完毕。
+  max_no_new_item_rounds: 5
+
+  # 单个商品详情采集失败时的重试次数（不含首次，即最多尝试 1+retry_count 次）。
+  retry_count: 2
+
+  # 是否进入商品详情页采集 title / viewCount / wantCount。
+  # false：只收集店铺页上的商品链接，不打开详情（速度快）。
+  collect_detail: true
+
+  # 反爬降级轮询超时（秒）。"为你推荐"出现但详情容器未出现 → 判定降级。
+  # 轮询到 10 秒仍无结果 → 判定为网络问题。默认 10。
+  antiscrap_poll_timeout_s: 10
+
+# -----------------------------------------------------------------------------
+# output — JSON 输出（仅作为数据库不可用时的 fallback）
+# -----------------------------------------------------------------------------
+output:
+  # 采集结果 JSON 文件路径（fallback 模式）。
+  json_path: "./cache/goofish_data.json"
+
+  # JSON 数据结构版本号，写入根字段 schemaVersion。
+  # 当前版本为 2；结构变更时可递增。
+  schema_version: 2
+
+# -----------------------------------------------------------------------------
+# runtime — 运行流程控制
+# -----------------------------------------------------------------------------
+runtime:
+  # 同一店铺再次采集时，是否追加新的 snapshot（保留历史快照）。
+  # true：每次采集追加一条快照，便于对比想要/浏览变化。
+  # false：覆盖该店铺最后一次快照（当前实现仍为追加，需改 storage 才支持覆盖）。
+  append_snapshot: true
+
+  # 每完成一个店铺是否立即写盘保存 JSON。
+  # true：中途中断也不丢已采店铺数据；推荐保持 true。
+  save_every_shop: true
+
+  # 单个店铺或商品失败时，是否继续采集后续店铺。
+  # false：遇错即终止整个任务。
+  continue_when_failed: true
+
+# -----------------------------------------------------------------------------
+# proxy — 代理 IP 配置（阶段 1：反爬风控核心解决方案）
+# -----------------------------------------------------------------------------
+#
+# 说明：
+#   - 闲鱼对商品详情页的 IP 风控是硬门槛：被标记 IP 无法获取任何数据。
+#   - 启用代理池后，每条商品自动从池中取新 IP，反爬降级自动拉黑换 IP。
+#   - 不启用代理时，采集器仍能正常工作（但风控时只能放弃该商品）。
+#
+proxy:
+  # 是否启用代理池。
+  # false：不启用，所有请求走本地 IP（旧行为）。
+  # true：启用，从 api_url 或 proxy_list 获取 IP。
+  enabled: true
+
+  # ---- 方式 A：API 动态提取（推荐，如极客IP、快代理等）----
+  #
+  # 单 API：每次调用同一个链接
+  #   api_url: "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=all&protocol=1&mode=2&key=你的key"
+  #
+  # 多 API 随机调度：每次随机选一条，地域更分散
+  api_urls:
+    - "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=110000&protocol=1&mode=2&key=3h5akmnjip58t"
+    - "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=320000&protocol=1&mode=2&key=3h5akmnjip58t"
+    - "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=330000&protocol=1&mode=2&key=3h5akmnjip58t"
+    - "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=440000&protocol=1&mode=2&key=3h5akmnjip58t"
+    - "https://api.jikip.com/ip-get?num=1&minute=3&format=json&area=310000&protocol=1&mode=2&key=3h5akmnjip58t"
+
+  # API 提取时使用的代理协议（http / socks5），对应 api_url 中 protocol 参数。
+  api_protocol: "http"
+
+  # ---- 方式 B：静态 IP 列表（备用，适合少量固定代理）----
+  #
+  # 格式：
+  #   - "http://host:port"                  # 无认证
+  #   - "http://user:pass@host:port"       # 用户名密码认证
+  #   - "socks5://host:port"               # SOCKS5 代理
+  proxy_list: []
+
+  # 单个 IP 最多采集几条商品后主动更换。
+  # 设一个大值（如 999），实际由反爬检测决定何时换 IP。
+  # 1 = 每条商品换 IP（最安全）；999 = 薅到触发反爬为止（省钱）
+  max_use_per_ip: 999
+
+  # 单条商品采集时，最多尝试几个不同 IP。
+  # 3 = 默认：当前 IP 反爬 → 换下一个 IP 重试，最多换 3 个
+  proxy_retry_per_item: 3
+
+  # 阶段1（店铺链接提取）并行路数。
+  # 1 = 串行（推荐，阶段1量小收益低）；3 = 3路并行
+  phase1_workers: 3
+
+  # 阶段2（商品详情采集）并行路数。
+  # 1 = 串行；3 = 3路并行（推荐）；5 = 5路更快但更耗内存
+  phase2_workers: 3
+
+  # 阶段2 每线程每次从共享池领取的商品数。
+  # 5-20：越小越均匀，越大越省调度开销；10 = 推荐
+  phase2_batch_size: 5
